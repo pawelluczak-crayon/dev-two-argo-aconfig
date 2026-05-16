@@ -1,0 +1,93 @@
+argo-cd:
+  # -------------------------------------------------------
+  # General
+  # -------------------------------------------------------
+  global:
+    domain: argocd.example.com   # zmień na właściwą domenę
+
+  # -------------------------------------------------------
+  # Core config
+  # -------------------------------------------------------
+  configs:
+    cm:
+      # Ustaw URL do UI Argo CD
+      url: "https://argocd.example.com"
+
+      # -------------------------------------------------------
+      # SSO — odkomentuj i skonfiguruj gdy gotowy
+      # Obsługiwane: Dex (GitHub, Google, LDAP, SAML) lub OIDC
+      # -------------------------------------------------------
+      # dex.config: |
+      #   connectors:
+      #     - type: github
+      #       id: github
+      #       name: GitHub
+      #       config:
+      #         clientID: $dex.github.clientID        # Secret: argocd-secret
+      #         clientSecret: $dex.github.clientSecret
+      #         orgs:
+      #           - name: your-github-org
+      #
+      # Alternatywnie OIDC (np. Google Workspace, Okta):
+      # oidc.config: |
+      #   name: Google
+      #   issuer: https://accounts.google.com
+      #   clientID: <client-id>
+      #   clientSecret: $oidc.google.clientSecret
+      #   requestedScopes:
+      #     - openid
+      #     - profile
+      #     - email
+
+    # -------------------------------------------------------
+    # RBAC — odkomentuj policy.default i policy.csv gdy gotowy
+    # Helm przekazuje te wartości do ConfigMapy argocd-rbac-cm
+    # -------------------------------------------------------
+    rbac:
+      # policy.default: role:readonly          # domyślna rola dla zalogowanych bez przypisania
+      #
+      # policy.csv: |
+      #   # --- Role definitions ---
+      #   # Admini mogą wszystko
+      #   p, role:admin, applications, *, */*, allow
+      #   p, role:admin, clusters, *, *, allow
+      #   p, role:admin, repositories, *, *, allow
+      #   p, role:admin, projects, *, *, allow
+      #
+      #   # Dev team - tylko dev project (sync + get, bez delete/create)
+      #   p, role:developer, applications, get, dev/*, allow
+      #   p, role:developer, applications, sync, dev/*, allow
+      #
+      #   # Readonly - tylko podgląd
+      #   p, role:readonly, applications, get, */*, allow
+      #
+      #   # --- Group mappings (wymaga SSO) ---
+      #   # Mapowanie grup GitHub / OIDC na role
+      #   g, your-github-org:platform-team, role:admin
+      #   g, your-github-org:dev-team, role:developer
+      #   g, user@example.com, role:admin       # konkretny użytkownik
+
+    # -------------------------------------------------------
+    # Dodatkowe repozytoria (prywatne)
+    # -------------------------------------------------------
+    # repositories:
+    #   my-private-repo:
+    #     url: https://github.com/your-org/your-repo
+    #     type: git
+    #     passwordSecret:
+    #       name: argocd-repo-secret
+    #       key: password
+    #     usernameSecret:
+    #       name: argocd-repo-secret
+    #       key: username
+
+  # -------------------------------------------------------
+  # Server
+  # -------------------------------------------------------
+  server:
+    ingress:
+      enabled: false  # ustaw true i skonfiguruj gdy będzie ingress controller
+      # ingressClassName: nginx
+      # annotations:
+      #   cert-manager.io/cluster-issuer: letsencrypt-prod
+      # tls: true

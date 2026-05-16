@@ -1,0 +1,22 @@
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: gateway
+---
+apiVersion: gateway.networking.k8s.io/v1
+kind: Gateway
+metadata:
+  name: external-http
+  namespace: gateway
+spec:
+  gatewayClassName: gke-l7-regional-external-managed
+  addresses:
+    - type: NamedAddress
+      value: ip-dt-eun2-gw-01
+  listeners:
+    - name: http
+      protocol: HTTP
+      port: 80
+      allowedRoutes:
+        namespaces:
+          from: All
